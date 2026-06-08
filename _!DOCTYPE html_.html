@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agro Forte: O Desafio do Equilíbrio</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef5ed;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        #game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        .status-bar {
+            background-color: #ddd;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .progress {
+            height: 20px;
+            width: 50%;
+            transition: width 0.5s;
+        }
+        #prod-bar { background-color: #ffa500; }
+        #env-bar { background-color: #4caf50; }
+        #card {
+            background-color: #f9f9f9;
+            border: 2px solid #81c784;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        button {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background-color: #1b5e20; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <h2>Agro Forte: Futuro Sustentável</h2>
+    <p>Equilibre a produção e a natureza!</p>
+    
+    <div>
+        <label>Produtividade: <span id="prod-val">50%</span></label>
+        <div class="status-bar"><div id="prod-bar" class="progress"></div></div>
+    </div>
+    <div>
+        <label>Saúde do Meio Ambiente: <span id="env-val">50%</span></label>
+        <div class="status-bar"><div id="env-bar" class="progress"></div></div>
+    </div>
+
+    <div id="card">Carregando decisão...</div>
+
+    <div id="controls">
+        <button onclick="escolha(true)">Aceitar</button>
+        <button onclick="escolha(false)" style="background-color: #c62828;">Recusar</button>
+    </div>
+</div>
+
+<script>
+    let producao = 50;
+    let ambiente = 50;
+    let rodada = 0;
+
+    const eventos = [
+        { q: "Instalar painéis solares para irrigação? (Custa produção inicial, melhora o ambiente)", simProd: -10, simEnv: 20, naoProd: 5, naoEnv: -5 },
+        { q: "Usar defensivos químicos pesados para eliminar uma praga rápido?", simProd: 25, simEnv: -25, naoProd: -15, naoEnv: 10 },
+        { q: "Reflorestar a margem do rio da fazenda?", simProd: -5, simEnv: 25, naoProd: 10, naoEnv: -20 },
+        { q: "Adotar o sistema de Plantio Direto na palha?", simProd: 15, simEnv: 15, naoProd: -5, naoEnv: -10 },
+        { q: "Expandir a área de pastagem destruindo parte da mata nativa?", simProd: 30, simEnv: -35, naoProd: -10, naoEnv: 15 }
+    ];
+
+    function atualizarTela() {
+        document.getElementById('prod-bar').style.width = producao + '%';
+        document.getElementById('prod-val').innerText = producao + '%';
+        document.getElementById('env-bar').style.width = ambiente + '%';
+        document.getElementById('env-val').innerText = ambiente + '%';
+
+        if (producao <= 0 || ambiente <= 0) {
+            document.getElementById('card').innerText = "Fim de Jogo! Você não conseguiu manter o equilíbrio.";
+            document.getElementById('controls').style.display = 'none';
+        } else if (producao >= 100 || ambiente >= 100 || rodada >= eventos.length) {
+            document.getElementById('card').innerText = "Parabéns! Você alcançou o futuro sustentável com sucesso!";
+            document.getElementById('controls').style.display = 'none';
+        } else {
+            document.getElementById('card').innerText = eventos[rodada].q;
+        }
+    }
+
+    function escolha(aceitou) {
+        let ev = eventos[rodada];
+        if (aceitou) {
+            producao = Math.max(0, Math.min(100, producao + ev.simProd));
+            ambiente = Math.max(0, Math.min(100, ambiente + ev.simEnv));
+        } else {
+            producao = Math.max(0, Math.min(100, producao + ev.naoProd));
+            ambiente = Math.max(0, Math.min(100, ambiente + ev.naoEnv));
+        }
+        rodada++;
+        atualizarTela();
+    }
+
+    atualizarTela();
+</script>
+
+</body>
+</html>
